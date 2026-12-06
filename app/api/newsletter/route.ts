@@ -72,7 +72,9 @@ export async function POST(request: NextRequest) {
 
     const promises: Promise<unknown>[] = [firestorePromise]
     if (mailchimpEnabled) {
-      promises.push(mailchimp("/members", "POST", { email_address: email, status: "subscribed", tags: NEWSLETTER_TAGS }))
+      // Double opt-in (SP-7): a new member starts "pending" and Mailchimp sends
+      // the audience's opt-in confirmation email; only a click there subscribes.
+      promises.push(mailchimp("/members", "POST", { email_address: email, status: "pending", tags: NEWSLETTER_TAGS }))
     }
 
     const results = await Promise.allSettled(promises)
@@ -93,12 +95,15 @@ export async function POST(request: NextRequest) {
       } else {
         const { status, json, data } = mailchimpResult.value
         if (status >= 200 && status < 300) {
-          // Subscribed.
+          // Added as pending; Mailchimp sends the confirmation email.
         } else if (!json) {
           console.error(`Mailchimp returned a non-JSON ${status} response - likely an authentication issue`)
           errors.push("Mailchimp authentication failed")
         } else if (data?.title === "Member Exists") {
-          // Already on the list: add the tags through the member's tags endpoint.
+          // Already on the list: add the tags only, through the member's tags endpoint.
+          // The member's status is never changed here, so a subscribed or pending
+          // member stays as is and an unsubscribed or cleaned member is never
+          // subscribed again from this form.
           const emailHash = crypto.createHash("md5").update(email).digest("hex")
           try {
             const tagged = await mailchimp(`/members/${emailHash}/tags`, "POST", {
