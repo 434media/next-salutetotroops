@@ -94,7 +94,7 @@ export function Newsletter() {
             exit={{ opacity: 0, scale: 0.9 }}
             className="bg-[#585C2B] px-6 py-3 rounded-lg text-white text-center text-sm md:text-base"
           >
-            Thanks for subscribing! Check your email to confirm.
+            Almost there! Check your email and click the link to confirm your subscription.
           </motion.div>
         )}
       </AnimatePresence>

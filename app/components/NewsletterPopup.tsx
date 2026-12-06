@@ -64,11 +64,11 @@ export default function NewsletterPopup({ showModal, onClose }: NewsletterPopupP
         // Reset form
         formRef.current?.reset()
 
-        // Reset success state and close modal after 3 seconds
+        // Reset success state and close modal after 5 seconds, long enough to read the confirm step
         setTimeout(() => {
           setIsSuccess(false)
           onClose()
-        }, 3000)
+        }, 5000)
 
       } else {
         throw new Error(responseData.error || "Failed to subscribe to newsletter")
@@ -229,9 +229,9 @@ export default function NewsletterPopup({ showModal, onClose }: NewsletterPopupP
                             <CheckIcon className="h-8 w-8 text-white" />
                           </motion.div>
                         </div>
-                        <h3 className="text-xl lg:text-2xl font-bold text-white mb-3">Welcome Aboard!</h3>
+                        <h3 className="text-xl lg:text-2xl font-bold text-white mb-3">Almost there!</h3>
                         <p className="text-slate-300 text-base leading-relaxed font-medium">
-                          You're now subscribed to our newsletter. Get ready for exclusive updates and content!
+                          One more step: check your email and click the link to confirm your subscription.
                         </p>
                       </div>
                     </motion.div>
